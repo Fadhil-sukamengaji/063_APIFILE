@@ -13,23 +13,23 @@ async function getAllGenres(req, res) {
 
 async function createGenre(req, res) {
     try {
-        const { nama, deskripsi } = req.body;
-        if (!nama) {
-            return res.status(400).json({ 
-                message: 'Nama genre wajib diisi.' 
+        const { name, description } = req.body;
+        if (!name || !description) {
+            return res.status(400).json({
+                message: 'Nama dan deskripsi genre wajib diisi.'
             });
         }
 
-        const existingGenre = await Genre.findOne({ where: { nama } });
+        const existingGenre = await Genre.findOne({ where: { name } });
         if (existingGenre) {
-            return res.status(400).json({ 
-                message: 'Genre sudah ada.' 
+            return res.status(400).json({
+                message: 'Genre sudah ada.'
             });
         }
 
         const genre = await Genre.create({
-            nama,
-            deskripsi
+            name,
+            description
         });
 
         return res.status(201).json({
@@ -44,14 +44,14 @@ async function createGenre(req, res) {
 async function update(req, res) {
     try {
         const { id } = req.params;
-        const { nama, deskripsi } = req.body;
+        const { name, description } = req.body;
 
         const genre = await Genre.findByPk(id);
         if (!genre) {
             return res.status(404).json({ message: 'Genre tidak ditemukan.' });
         }
 
-        await genre.update({ nama, deskripsi });
+        await genre.update({ name, description });
         return res.status(200).json({
             message: 'Genre berhasil diperbarui.',
             data: genre
@@ -64,11 +64,13 @@ async function update(req, res) {
 async function remove(req, res) {
     try {
         const { id } = req.params;
-        const genre = await Genre.findByPk(id, {include: [{ model: Komik, as: 'komiks' }]});
+        const genre = await Genre.findByPk(id, {
+            include: [{ model: Komik, as: 'komiks' }]
+        });
         if (!genre) {
             return res.status(404).json({ message: 'Genre tidak ditemukan.' });
         }
-        if (genre.komik && genre.komik.length > 0) {
+        if (genre.komiks && genre.komiks.length > 0) {
             return res.status(400).json({ message: 'Genre tidak dapat dihapus karena masih digunakan oleh komik.' });
         }
         await genre.destroy();

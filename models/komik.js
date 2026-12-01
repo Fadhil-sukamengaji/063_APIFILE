@@ -30,7 +30,9 @@ module.exports = (sequelize, DataTypes) => {
         tableName: 'komiks',
         timestamps: true
     });
-    komik.associate = (models) => {
+
+    // Ubah 'komik' menjadi 'Komik' di baris ini
+    Komik.associate = (models) => {
         Komik.belongsTo(models.Penulis, {
             foreignKey: "penulis_id",
             as: "penulis"
@@ -41,6 +43,7 @@ module.exports = (sequelize, DataTypes) => {
             otherKey: "genre_id",
             as: "genres"
         });
-    }
+    };
+
     return Komik;
 };
